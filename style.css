@@ -1,0 +1,32 @@
+.site-title {
+  text-align: center;
+}
+
+.site-about {
+  text-align: center;
+}
+
+.home-table {
+  width: 320px;
+  margin: 40px auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.home-table td {
+  height: 152px;
+  padding: 0;
+  text-align: center;
+}
+
+.emotion  { background: #D05071; }
+.ethos    { background: #2E677D; }
+.episteme { background: #022DBA; }
+
+.emotion, .ethos, .episteme {
+  border: 4px solid white;
+  background-clip: padding-box;
+}
+
+.home-table a { color: white; }
