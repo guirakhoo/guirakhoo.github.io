@@ -1,3 +1,7 @@
+html {
+  overscroll-behavior-y: none;
+}
+
 .site-title {
   text-align: center;
 }
