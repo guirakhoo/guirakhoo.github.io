@@ -34,3 +34,27 @@ html {
 }
 
 .home-table a { color: white; }
+
+article {
+  max-width: 320px;
+  margin: 40px auto;
+}
+
+article h1 {
+  font-size: 24px;
+  text-align: center;
+}
+
+article .date {
+  text-align: center;
+}
+
+article img {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+article .cover {
+  width: 280px;
+}
