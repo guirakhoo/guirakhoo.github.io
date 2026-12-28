@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copulas and Dependence (Part 1, Transforms and Sklar)</title>
+<link rel="stylesheet" href="/style.css?v=b601b2a5">
+</head>
+<body>
+<nav><a href="/">Home</a></nav>
+<main>
+<article>
+<h1>Copulas and Dependence (Part 1, Transforms and Sklar)</h1>
+<p>This is my own distillation/understanding of Chapter 7 of McNeil, Frey, and Embrechts&#39; <em>Quantitative Risk Management</em> (2015).</p>
+<h2>Glossary/Terms</h2>
+<p>Basic Terms</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>$X$</td>
+<td>Random loss</td>
+</tr>
+<tr>
+<td>$x$</td>
+<td>A specific loss</td>
+</tr>
+<tr>
+<td>$U$</td>
+<td>Random percentile</td>
+</tr>
+<tr>
+<td>$u$</td>
+<td>A specific percentile</td>
+</tr>
+<tr>
+<td>Almost surely</td>
+<td>P = 1</td>
+</tr>
+</tbody></table>
+<p>One Risk Terms</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>df, $F$</td>
+<td>Distribution function (here it is loss -&gt; percentile)</td>
+</tr>
+<tr>
+<td>Density, $f$</td>
+<td>Derivative of $F$</td>
+</tr>
+<tr>
+<td>Gen. inverse, $F^{\leftarrow}$</td>
+<td>First loss at which $F$ reaches $u$ (percentile -&gt; loss)</td>
+</tr>
+<tr>
+<td>$\alpha$</td>
+<td>Chosen percentile level for VaR (usually .95 or .99)</td>
+</tr>
+<tr>
+<td>VaR, Value-at-Risk</td>
+<td>Smallest loss $x$ with $P(X\leq x)\geq \alpha$, $\text{VaR}_\alpha = F^{\leftarrow}(\alpha)$</td>
+</tr>
+<tr>
+<td>Quantile</td>
+<td>Value $F^{\leftarrow}(u)$</td>
+</tr>
+<tr>
+<td>Monotonic</td>
+<td>$F$ does not decrease</td>
+</tr>
+<tr>
+<td>Uniform, $U(0,1)$</td>
+<td>Each value is equally likely, $P(U\leq u)=u$</td>
+</tr>
+<tr>
+<td>Probability transform</td>
+<td>$F(X)$ is $U(0,1)$, $F$ must be continuous</td>
+</tr>
+<tr>
+<td>Quantile transform</td>
+<td>$F^{\leftarrow}(U)$ has df $F$, for all $F$</td>
+</tr>
+</tbody></table>
+<p>Multiple Risk Terms</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>$d$</td>
+<td>Dimensionality of unit hypercube (number of risks)</td>
+</tr>
+<tr>
+<td>Joint df</td>
+<td>$F(x_1,\dots,x_d)=P(\text{every }X_i\leq x_i)$</td>
+</tr>
+<tr>
+<td>Margin, $F_i$</td>
+<td>The df of risk $i$ on its own</td>
+</tr>
+<tr>
+<td>Loss space, $\mathbb{R}^d$</td>
+<td>Where the loss exists</td>
+</tr>
+<tr>
+<td>Unit hypercube, $[0,1]^d$</td>
+<td>Percentile space, where the copula exists</td>
+</tr>
+</tbody></table>
+<p>Copulas</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Copula, $C$</td>
+<td>A joint df on the unit hypercube with uniform margins, percentile -&gt; probability</td>
+</tr>
+<tr>
+<td>Fréchet bounds</td>
+<td>Floor and ceiling for each copula</td>
+</tr>
+<tr>
+<td>Independence copula, $\Pi$</td>
+<td>Copula in which risks are unrelated</td>
+</tr>
+<tr>
+<td>Comonotonicity copula, $M$</td>
+<td>$\text{min}(u_1,\dots,u_d)$, all risks move together</td>
+</tr>
+<tr>
+<td>Countermonotonicity copula, $W$</td>
+<td>$\text{max}(u_1+u_2-1,0)$, two risks move in opposite directions ($d=2$)</td>
+</tr>
+<tr>
+<td>Clayton copula</td>
+<td>Family of copulas with dependence strength $\theta$</td>
+</tr>
+<tr>
+<td>Gauss copula</td>
+<td>Copula contained in a multivariate normal</td>
+</tr>
+</tbody></table>
+<h2>Transforms and Distribution Functions</h2>
+<p>Two elementary transformations need to be understood, but first let&#39;s discuss three basic facts about distribution functions. </p>
+<p>Here we can view $x$ as loss, or a value of risk, $\in \mathbb{R}$ and $u$ as a probability $\in (0,1)$. $F$ returns a percentile from a value and $F^{\leftarrow}$ returns a value from a percentile. $X$ is random loss and $U$ is a random percentile. The three facts are:
+$$F(x) \geq u \iff F^{\leftarrow}(u)\leq x \text{, for any }F$$
+This is to say, &quot;the percentile of $x$ is at least $u$&quot; and &quot;$x$ is at least the $u$-quantile&quot; are the same statement.
+$$F(F^{\leftarrow}(u))=u\text{, if }F\text{ is continuous}$$
+That is to say, if $F$ is continuous, you can recover $u$.
+$$F^{\leftarrow}(F(X))=X \text{ almost surely, when } X \text{ has df }F$$
+That is to say, the probability of recovering random loss through a loss -&gt; percentile -&gt; loss conversion is 1.</p>
+<h3>Quantile Transform: U -&gt; X</h3>
+<p>If $U\sim U(0,1)$ has a standard uniform distribution, then $P(F^{\leftarrow}(U)\leq x)=F(x)$. This follows directly from the first fact.    </p>
+<h3>Probability Transform: X -&gt; U</h3>
+<p>If $X$ has df $F$, where $F$ is a continuous univariate df, then $F(X)\sim U(0,1)$. If $F$ is not continuous, $F(X)$ cannot be uniform.</p>
+<h2>Copula Definition</h2>
+<p>A d-dimensional copula is a joint df on $[0,1]^d$ with $U(0,1)$ margins. We&#39;ll use the notation $C(u)= C(u_1,\dots,u_d)$ for multivariate dfs that are copulas. $C$ is a mapping of the form $C:[0,1]^d  \rightarrow [0,1]$, a mapping of the unit hypercube onto the unit interval. We have three properties that characterize a copula.</p>
+<ol>
+<li>$C(u_1,\dots,u_d)=0$ if $u_i=0$ for any $i$</li>
+<li>$C(1,\dots,1,u_i,1,\dots,1)=u_i$ for all $i\in{1,\dots,d}$, $u_i\in[0,1]$ </li>
+<li>For all $(a_1,\dots,a_d),(b_1,\dots,b_d)\in[0,1]^d$ with $a_i\leq b_i$, where $u_{j1}=a_j$ and $u_{j2}=b_j$ for all $j\in{1,\dots,d}$, we have
+$$\sum^2_{i_1=1}\dots\sum^2_{i_d=1}(-1)^{i_1+\dots+i_d}C(u_{1i_1},\dots,u_{di_d})\geq0$$
+Effectively, a copula takes in d percentiles (one per risk) and returns a probability which is the chance that all d risks are at or below their respective percentiles.</li>
+</ol>
+<p>Every copula lies between the Fréchet bounds:
+$$\max\Bigl(\sum_{i=1}^d u_i+1-d,\ 0\Bigr)\leq C(u_1,\dots,u_d)\leq\min(u_1,\dots,u_d)$$</p>
+<p>Property 1 is trivially evident: if any one percentile level is 0, the upper Fréchet bound is 0 at that point, which forces $C=0$ so every copula attains the upper bound there. A 2-dimensional example below, where HR is the hyperrectangle that $C$ measures.</p>
+<pre><code>u2
+1.0 +--------------------+
+    |                    |
+    |                    |
+0.4 |                    |
+    |  &lt;- no width HR    |
+0.0 +--------------------+
+    0                   1.0   u1
+</code></pre>
+<p>Here, since $u_1=0$, $C(0,0.4)=0$</p>
+<p>Property 2 is similar to 1, but concerned with when we have only percentile levels of 1, with one exception ($u_i$). In those cases, $C=u_i$, because if all other risk conditions restrict nothing we are left with $P(U_i\leq u_i)$, and because $U_i$ is uniform, $P(U_i\leq u_i) = u_i$. A 2-dimensional example below.</p>
+<pre><code>u2
+1.0 +-----+--------------+
+    |     |              |
+    | HR  |              |
+    |     |              |
+    |     |              |
+0.0 +-----+--------------+
+    0    0.3            1.0   u1
+</code></pre>
+<p>Since $u_2 = 1$, it is clear that $C(0.3,1)=0.3$.</p>
+<p>Property 3 simply states that $C$ assigns non-negative probability to each mapped hyperrectangle (representing scenarios where each risk&#39;s percentile $U_i$ falls between $a_i$ and $b_i$) in the percentile space $[0,1]^d$. </p>
+<pre><code>u2
+1.0 +--------------------+
+0.8 |    +-----+         |
+    |    | HR  |         |
+0.4 |    +-----+         |
+    |                    |
+0.0 +----+-----+---------+
+    0   0.2   0.5       1.0   u1
+</code></pre>
+<h2>Sklar&#39;s Theorem</h2>
+<p>Let $F$ be a joint distribution function with margins $F_1,\dots,F_d$. Then there exists a copula $C:[0,1]^d \rightarrow [0,1]$ such that, for all $x_1,\dots,x_d$ in $\bar{\mathbb{R}} = [-\infty, \infty]$,
+$$F(x_1, \dots, x_d) = C\bigl(F_1(x_1), \dots, F_d(x_d)\bigr)$$
+If the margins are continuous, $C$ is unique and given by
+$$C(u_1,\dots,u_d)=F\bigl(F_1^{\leftarrow}(u_1),\dots,F_d^{\leftarrow}(u_d)\bigr)$$
+Effectively, Sklar&#39;s Theorem says that any joint distribution splits into two parts: the margins and a copula. Three claims arise:</p>
+<ol>
+<li>We can break down a joint df $F$ into its margins $F_1,\dots,F_d$ and a copula $C$</li>
+<li>When a joint df $F$ has continuous margins, there is only one $C$. If a margin has jumps, $C$ is only determined at the percentiles that margin actually reaches</li>
+<li>Any copula $C$ and any margins $F_1,\dots,F_d$ can be combined into a joint df $F$ (converse of 1)</li>
+</ol>
+</article>
+</main>
+</body>
+</html>
