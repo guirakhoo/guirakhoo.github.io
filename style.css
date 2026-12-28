@@ -58,3 +58,13 @@ article img {
 article .cover {
   width: 280px;
 }
+
+.katex {
+  font-size: 1em;
+}
+
+.katex-display {
+  padding-bottom: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
